@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/node_modules
+**/dist
+**/__pycache__
+.venv
+.pytest_cache
+data
+private
+exports
+uploads
+*.pem
+*.key
