@@ -1,14 +1,19 @@
 # Roadmap
 
-- v0.1: authenticated foundation and readiness
-- v0.2: private professional profile, migrations, skills and achievement evidence
-- v0.3: career dashboard with measurable goals
-- v0.4: read-only GitHub portfolio analysis
-- v0.5: lawful job-source ingestion with source provenance and deduplication
-- v0.6: transparent job compatibility scoring with uncertainty
-- v0.7: application document drafts and operator review
-- v0.8: salary intelligence with dated market evidence
-- v0.9: interview preparation and application outcomes
-- v1.0: private server deployment after security and recovery checks
+## Available
 
-Success metrics: interview conversion, relevant applications, verified skills, compensation progression. Avoid invented scores and automated bulk submissions.
+- v0.1.0 introduced authenticated FastAPI, service health checks, React and the optional PostgreSQL Compose stack.
+- v0.2.0 adds a professional profile, seven career record types, evidence and project links, basic progress tracking, search, backup, restore and deletion. The webpage can run independently on Cloudflare Pages or use the private server build.
+
+## Planned
+
+- v0.3.0 will expand the overview with measurable goal milestones, upcoming deadlines and gaps in achievement evidence.
+- v0.4.0 will bring in read-only GitHub portfolio references for operator review.
+- v0.5.0 will track job sources and deduplicate opportunities.
+- v0.6.0 will explain job compatibility with evidence, uncertainty and missing qualifications.
+- v0.7.0 will draft application documents for operator review.
+- v0.8.0 will track dated compensation evidence.
+- v0.9.0 will cover interview preparation and application outcomes.
+- v1.0.0 will target private server readiness, including identity, backups and recovery checks.
+
+External integrations and automatic job applications are outside the current release.

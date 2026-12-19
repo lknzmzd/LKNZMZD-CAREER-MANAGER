@@ -9,10 +9,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-VERSION = "0.1.0"
+from .workspace import router
+
+VERSION = "0.2.0"
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = [
-    {"name": "Career profile", "state": "planned"},
+    {"name": "Career profile", "state": "active"},
     {"name": "Portfolio intelligence", "state": "planned"},
     {"name": "Opportunity radar", "state": "planned"},
     {"name": "Application tracker", "state": "planned"},
@@ -37,7 +39,7 @@ def database_ready(dsn: str) -> bool:
         return False
     try:
         with psycopg.connect(dsn, connect_timeout=3) as conn:
-            return conn.execute("SELECT 1").fetchone() == (1,)
+            return conn.execute("SELECT 1 FROM career_workspace WHERE singleton").fetchone() == (1,)
     except (psycopg.Error, ValueError):
         return False
 
@@ -75,7 +77,7 @@ def make_app() -> FastAPI:
 
     @app.get("/api/v1/status")
     def status():
-        return {"version": VERSION, "mode": "foundation", "modules": MODULES}
+        return {"version": VERSION, "mode": "server", "modules": MODULES}
 
     @app.get("/api/v1/readiness")
     def readiness():
@@ -83,7 +85,8 @@ def make_app() -> FastAPI:
         return JSONResponse({"database": "ready" if ready else "unavailable"},
                             status_code=200 if ready else 503)
 
-    dist = ROOT / "frontend" / "dist"
+    app.include_router(router(dsn))
+    dist = ROOT / "frontend" / "dist-server"
     if (dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 

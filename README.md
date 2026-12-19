@@ -1,26 +1,68 @@
 # LKNZMZD Career Manager
 
-**v0.1.0 — Career Intelligence Foundation**
+**v0.2.0 · Professional profile and career evidence**
 
-Single-operator career management application. This public repository contains source code only. No personal CV, compensation, applications, credentials or production database should be committed.
+A personal workspace for work history, education, skills, certifications, projects, achievements and career goals. Link an achievement to a project, add supporting evidence and find it later when preparing a CV or interview.
 
-## Run locally (Docker Compose)
+**[Set up Cloudflare Pages](docs/cloudflare-pages.md)** · [User guide](docs/user-guide.md) · [Storage and API](docs/architecture.md) · [Roadmap](docs/roadmap.md)
 
-1. Install Docker with Compose.
-2. Copy `.env.example` to `.env`.
-3. Set both passwords to independent random URL-safe strings of at least 32 characters. For example, run `python -c "import secrets; print(secrets.token_urlsafe(32))"` twice.
-4. Run `docker compose up --build -d`.
-5. Open http://localhost:8080 and authenticate as `operator` with CAREER_PASSWORD.
-6. Stop with `docker compose down` (database volume retained).
+## Publish the webpage from GitHub
 
-The service binds only to loopback. Do not expose it directly on the Internet. Remote access requires a TLS reverse proxy or private VPN, with rate limiting and restricted access. HTTP Basic authentication is intentionally temporary and not suitable for plaintext remote access.
+Import this repository into **Cloudflare Pages**. Select the following settings.
 
-## Development
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | `frontend` |
+| Framework preset | React (Vite) or None with the settings below |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node.js | 22, selected by `frontend/.node-version` |
+| Secrets, database bindings and API URL | Leave empty |
 
-Backend (Python 3.12): from the repository root, `python -m pip install -r backend/requirements-dev.txt`, then `python -m pytest -q`. Run with `python -m uvicorn backend.app:make_app --factory --host 127.0.0.1 --port 8080` after setting CAREER_PASSWORD and DATABASE_URL. Build the UI in frontend with `npm install && npm run build` (Node 22). The backend serves frontend/dist.
+The default build is a static website. Visitors can open it without a login. Each browser stores its own records in IndexedDB. No profile is bundled with the site. **View example** opens fictional records in a separate read-only view.
 
-## Scope
+Use the final hostname before entering real data. A preview, a custom domain and another device each have separate storage. Use **Data & privacy → Export JSON** to move your workspace. Anyone with access to the same browser profile can see the records. Neither local storage nor backups are encrypted by this app.
 
-Authenticated dashboard, public minimal liveness, authenticated database readiness, PostgreSQL service, single-origin UI, baseline tests and container configuration. No personal-data collection, AI agents, job scraping, or application submission yet. No production deployment is claimed.
+## Run locally
 
-See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md).
+Use Node.js 22. From the repository root, run the following commands.
+
+```sh
+cd frontend
+npm ci
+npm run build
+npm run preview
+```
+
+Open the loopback address printed by Vite. The preview serves the static build. Use `npm run dev` for development. Both use the current browser and hostname, including its port.
+
+## Optional private server
+
+Use this option for a single operator who needs the same database across trusted devices. The Cloudflare Pages site works independently of this installation.
+
+1. Copy `.env.example` to `.env` in the repository root.
+2. Set `CAREER_PASSWORD` and `POSTGRES_PASSWORD` to different URL-safe random values. Run `python -c "import secrets; print(secrets.token_urlsafe(32))"` twice.
+3. Run `docker compose up --build -d`. The app applies the SQL migrations before starting FastAPI.
+4. Open [localhost:8080](http://localhost:8080) as `operator` with `CAREER_PASSWORD`. Check for **Private server** in the top bar.
+5. Stop with `docker compose down`. The database volume is retained.
+
+Upgrading from v0.1 uses the existing Compose volume. Keep the existing database password and back up the volume before upgrading. The first migration adds a workspace without dropping old tables. HTTP Basic is intended for local use. Keep the loopback binding and read the [private hosting notes](docs/architecture.md) before planning remote access.
+
+## Tests
+
+From the repository root, use Python 3.12. Set `TEST_DATABASE_URL` to a disposable PostgreSQL database to include the migration and concurrent-write tests. They use isolated schemas and skip when that variable is unset.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+python -m pytest -q
+cd frontend
+npm ci
+npm test
+npm run build
+npm run build:server
+npx playwright install chromium --only-shell
+npm run test:browser
+```
+
+The browser tests serve the production Pages output with the response headers from `_headers`. To use an installed Chromium binary, set `CHROMIUM_PATH` to its executable. Generated builds, exports, runtime data, personal documents and credentials belong outside the public Git history.

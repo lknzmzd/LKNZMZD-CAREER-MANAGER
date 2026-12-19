@@ -12,3 +12,10 @@ exports
 uploads
 *.pem
 *.key
+
+**/dist-server
+**/test-results
+**/playwright-report
+**/career-manager*.json
+**/*.dump
+backups

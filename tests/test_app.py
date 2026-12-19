@@ -1,5 +1,3 @@
-import base64
-
 import pytest
 from fastapi.testclient import TestClient
 
@@ -23,7 +21,7 @@ def test_liveness_public(client):
     assert client.get("/health/live").json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize("path", ["/", "/api/v1/status", "/api/v1/readiness", "/docs", "/assets/test.js"])
+@pytest.mark.parametrize("path", ["/", "/api/v1/status", "/api/v1/readiness", "/api/v1/workspace", "/docs", "/assets/test.js"])
 def test_private_by_default(client, path):
     response = client.get(path)
     assert response.status_code == 401
@@ -43,8 +41,8 @@ def test_wrong_credentials(client):
 def test_status(client):
     response = client.get("/api/v1/status", auth=auth())
     assert response.status_code == 200
-    assert response.json()["version"] == "0.1.0"
-    assert all(m["state"] == "planned" for m in response.json()["modules"])
+    assert response.json()["version"] == "0.2.0"
+    assert response.json()["modules"][0]["state"] == "active"
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["x-frame-options"] == "DENY"
 
